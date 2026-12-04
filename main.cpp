@@ -6,11 +6,11 @@ using namespace std;
 
 int main() {
 
+    cout << "==========================" << endl;
+    cout << "      MINE SWEEPER        " << endl;
+    cout << "==========================" << endl;
+
     Board gameBoard;
-
-    gameBoard.initialize();
-
-    cout << "===== MINE SWEEPER =====" << endl;
 
     gameBoard.display();
 

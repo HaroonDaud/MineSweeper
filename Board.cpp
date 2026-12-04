@@ -6,32 +6,33 @@ using namespace std;
 
 // Constructor
 Board::Board() {
-    rows = 9;
-    cols = 9;
+    initialize();
 }
 
-
+// Initialize every cell with zero
 void Board::initialize() {
-
-    for (int i = 0; i < rows; i++) {
-
-        for (int j = 0; j < cols; j++) {
-
+    for (int i = 0; i < ROWS; i++) {
+        for (int j = 0; j < COLS; j++) {
             board[i][j] = 0;
-
         }
     }
 }
 
-// Display board
+// Display the board
 void Board::display() {
+    cout << "\n    ";
 
-    for (int i = 0; i < rows; i++) {
+    for (int j = 0; j < COLS; j++) {
+        cout << j << " ";
+    }
 
-        for (int j = 0; j < cols; j++) {
+    cout << endl;
 
+    for (int i = 0; i < ROWS; i++) {
+        cout << i << " | ";
+
+        for (int j = 0; j < COLS; j++) {
             cout << board[i][j] << " ";
-
         }
 
         cout << endl;
