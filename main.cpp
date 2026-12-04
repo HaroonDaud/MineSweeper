@@ -12,6 +12,8 @@ int main() {
 
     Board gameBoard;
 
+    gameBoard.placeMines();
+
     gameBoard.display();
 
     return 0;
