@@ -1,5 +1,5 @@
 
-#include <iostream>
+/*#include <iostream>
 #include "Board.h"
 
 using namespace std;
@@ -13,6 +13,15 @@ int main() {
     cout << "===== MINE SWEEPER =====" << endl;
 
     gameBoard.display();
+
+    return 0;
+}*/
+
+#include "Game.h"
+
+int main() {
+    Game game;
+    game.display();
 
     return 0;
 }
