@@ -18,6 +18,8 @@ public:
     void initializeDisplayBoard();
     void display();
     void reveal(int row, int col);
+    void toggleFlag(int row, int col);
+    void revealBFS(int row, int col);
 };
 
 #endif
