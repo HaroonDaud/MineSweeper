@@ -15,6 +15,7 @@ public:
 
     void initialize();
     void placeMines();
+    void calculateNumbers();
     void display();
 };
 

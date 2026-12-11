@@ -13,7 +13,7 @@ int main() {
     Board gameBoard;
 
     gameBoard.placeMines();
-
+    gameBoard.calculateNumbers();
     gameBoard.display();
 
     return 0;

@@ -41,6 +41,44 @@ void Board::placeMines() {
     }
 }
 
+
+// Calculate neighboring mines for every safe cell
+void Board::calculateNumbers() {
+
+    for (int i = 0; i < ROWS; i++) {
+        for (int j = 0; j < COLS; j++) {
+
+            // Skip cells containing mines
+            if (board[i][j] == -1) {
+                continue;
+            }
+
+            int mineCount = 0;
+
+            // Check all 8 neighboring cells
+            for (int rowOffset = -1; rowOffset <= 1; rowOffset++) {
+                for (int colOffset = -1; colOffset <= 1; colOffset++) {
+
+                    int newRow = i + rowOffset;
+                    int newCol = j + colOffset;
+
+                    // Check board boundaries
+                    if (newRow >= 0 && newRow < ROWS &&
+                        newCol >= 0 && newCol < COLS) {
+
+                        if (board[newRow][newCol] == -1) {
+                            mineCount++;
+                        }
+                    }
+                }
+            }
+
+            board[i][j] = mineCount;
+        }
+    }
+}
+
+
 // Display the board
 void Board::display() {
     cout << "\n    ";
@@ -64,3 +102,4 @@ void Board::display() {
         cout << endl;
     }
 }
+
