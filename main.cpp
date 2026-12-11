@@ -17,7 +17,7 @@ int main() {
 
         game.display();
 
-        cout <<"\nEnter command (r = DFS, b = BFS, f = flag, q = quit): ";
+        cout << "\nEnter command (r = DFS, b = BFS, f = flag, u = undo, q = quit): ";
         cin >> command;
 
         if (command == 'q') {
@@ -25,7 +25,13 @@ int main() {
             break;
         }
 
-        if (command == 'r' || command == 'b' || command == 'f') {
+        // Undo does not need row and column
+        if (command == 'u') {
+            game.undo();
+        }
+
+        // Other commands need row and column
+        else if (command == 'r' || command == 'b' || command == 'f') {
 
             cout << "Enter row and column: ";
             cin >> row >> col;
@@ -34,9 +40,9 @@ int main() {
                 game.reveal(row, col);
             }
             else if (command == 'b') {
-               game.revealBFS(row, col);
+                game.revealBFS(row, col);
             }
-            else {
+            else if (command == 'f') {
                 game.toggleFlag(row, col);
             }
         }

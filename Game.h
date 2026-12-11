@@ -12,6 +12,14 @@ private:
     Board internalBoard;
     char displayBoard[ROWS][COLS];
 
+    // Undo history: stores the last 3 board states
+    char undoHistory[3][ROWS][COLS];
+
+    int historyCount;
+    int undosUsed;
+
+    void saveState();
+
 public:
     Game();
 
@@ -20,6 +28,8 @@ public:
     void reveal(int row, int col);
     void toggleFlag(int row, int col);
     void revealBFS(int row, int col);
+
+    void undo();
 };
 
 #endif
