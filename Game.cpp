@@ -12,6 +12,9 @@ Game::Game() {
     historyCount = 0;
     undosUsed = 0;
 
+    gameOver = false;
+    gameWon = false;
+
     initializeDisplayBoard();
 
     internalBoard.placeMines();
@@ -27,35 +30,43 @@ void Game::initializeDisplayBoard() {
     }
 }
 
-// Save the current board before an action
+// Save board and game status before an action
 void Game::saveState() {
 
-    // If history is full, remove the oldest snapshot
     if (historyCount == 3) {
 
+        // Remove the oldest snapshot
         for (int k = 0; k < 2; k++) {
             for (int i = 0; i < ROWS; i++) {
                 for (int j = 0; j < COLS; j++) {
                     undoHistory[k][i][j] = undoHistory[k + 1][i][j];
                 }
             }
+
+            undoGameOver[k] = undoGameOver[k + 1];
+            undoGameWon[k] = undoGameWon[k + 1];
         }
 
         historyCount = 2;
     }
 
-    // Save the current display board
+    // Save current display board
     for (int i = 0; i < ROWS; i++) {
         for (int j = 0; j < COLS; j++) {
             undoHistory[historyCount][i][j] = displayBoard[i][j];
         }
     }
 
+    // Save game status
+    undoGameOver[historyCount] = gameOver;
+    undoGameWon[historyCount] = gameWon;
+
     historyCount++;
 }
 
 // Display player's board
 void Game::display() {
+
     cout << "\n    ";
 
     for (int j = 0; j < COLS; j++) {
@@ -73,10 +84,57 @@ void Game::display() {
 
         cout << endl;
     }
+
+    if (gameWon) {
+        cout << "\nYOU WIN! Congratulations!" << endl;
+    }
+    else if (gameOver) {
+        cout << "\nGAME OVER! You hit a mine!" << endl;
+    }
+}
+
+// Reveal all mines after losing
+void Game::revealAllMines() {
+
+    for (int i = 0; i < ROWS; i++) {
+        for (int j = 0; j < COLS; j++) {
+
+            if (internalBoard.getCell(i, j) == -1) {
+                displayBoard[i][j] = 'M';
+            }
+        }
+    }
+}
+
+// Check whether all safe cells have been revealed
+void Game::checkWin() {
+
+    for (int i = 0; i < ROWS; i++) {
+        for (int j = 0; j < COLS; j++) {
+
+            // A safe cell must not remain covered or flagged
+            if (internalBoard.getCell(i, j) != -1 &&
+                (displayBoard[i][j] == '#' ||
+                 displayBoard[i][j] == 'F')) {
+
+                return;
+            }
+        }
+    }
+
+    gameWon = true;
+    gameOver = true;
+
+    cout << "\nCongratulations! You revealed all safe cells!" << endl;
 }
 
 // Reveal a selected cell using DFS
 void Game::reveal(int row, int col) {
+
+    if (gameOver) {
+        cout << "The game has ended. No more moves allowed!" << endl;
+        return;
+    }
 
     if (row < 0 || row >= ROWS || col < 0 || col >= COLS) {
         cout << "Invalid position!" << endl;
@@ -88,7 +146,6 @@ void Game::reveal(int row, int col) {
         return;
     }
 
-    // Save one snapshot for the entire reveal action
     saveState();
 
     stack<pair<int, int>> cells;
@@ -111,8 +168,14 @@ void Game::reveal(int row, int col) {
         int value = internalBoard.getCell(currentRow, currentCol);
 
         if (value == -1) {
+
             displayBoard[currentRow][currentCol] = 'M';
-            continue;
+
+            gameOver = true;
+            revealAllMines();
+
+            cout << "\nBOOM! You hit a mine!" << endl;
+            return;
         }
 
         if (value == 0) {
@@ -137,10 +200,17 @@ void Game::reveal(int row, int col) {
             displayBoard[currentRow][currentCol] = '0' + value;
         }
     }
+
+    checkWin();
 }
 
 // Reveal cells using BFS
 void Game::revealBFS(int row, int col) {
+
+    if (gameOver) {
+        cout << "The game has ended. No more moves allowed!" << endl;
+        return;
+    }
 
     if (row < 0 || row >= ROWS || col < 0 || col >= COLS) {
         cout << "Invalid position!" << endl;
@@ -152,7 +222,6 @@ void Game::revealBFS(int row, int col) {
         return;
     }
 
-    // Save one snapshot for the entire reveal action
     saveState();
 
     queue<pair<int, int>> cells;
@@ -175,8 +244,14 @@ void Game::revealBFS(int row, int col) {
         int value = internalBoard.getCell(currentRow, currentCol);
 
         if (value == -1) {
+
             displayBoard[currentRow][currentCol] = 'M';
-            continue;
+
+            gameOver = true;
+            revealAllMines();
+
+            cout << "\nBOOM! You hit a mine!" << endl;
+            return;
         }
 
         if (value == 0) {
@@ -201,10 +276,17 @@ void Game::revealBFS(int row, int col) {
             displayBoard[currentRow][currentCol] = '0' + value;
         }
     }
+
+    checkWin();
 }
 
 // Place or remove a flag
 void Game::toggleFlag(int row, int col) {
+
+    if (gameOver) {
+        cout << "The game has ended. No more moves allowed!" << endl;
+        return;
+    }
 
     if (row < 0 || row >= ROWS || col < 0 || col >= COLS) {
         cout << "Invalid position!" << endl;
@@ -233,26 +315,28 @@ void Game::toggleFlag(int row, int col) {
 // Undo the last action
 void Game::undo() {
 
-    // Check the maximum undo limit
     if (undosUsed >= 3) {
         cout << "You have used all 3 undos!" << endl;
         return;
     }
 
-    // Check whether an action is available to undo
     if (historyCount == 0) {
         cout << "There is no action to undo!" << endl;
         return;
     }
 
-    // Get the previous board state
     historyCount--;
 
+    // Restore display board
     for (int i = 0; i < ROWS; i++) {
         for (int j = 0; j < COLS; j++) {
             displayBoard[i][j] = undoHistory[historyCount][i][j];
         }
     }
+
+    // Restore game status
+    gameOver = undoGameOver[historyCount];
+    gameWon = undoGameWon[historyCount];
 
     undosUsed++;
 
