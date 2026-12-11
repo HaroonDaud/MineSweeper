@@ -1,28 +1,21 @@
-
-/*#include <iostream>
-#include "Board.h"
+#include <iostream>
+#include "Game.h"
 
 using namespace std;
 
 int main() {
 
-    cout << "==========================" << endl;
-    cout << "      MINE SWEEPER        " << endl;
-    cout << "==========================" << endl;
-
-    Board gameBoard;
-
-    gameBoard.placeMines();
-    gameBoard.calculateNumbers();
-    gameBoard.display();
-
-    return 0;
-}*/
-
-#include "Game.h"
-
-int main() {
     Game game;
+
+    int row, col;
+
+    game.display();
+
+    cout << "\nEnter row and column to reveal: ";
+    cin >> row >> col;
+
+    game.reveal(row, col);
+
     game.display();
 
     return 0;
